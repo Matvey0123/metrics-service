@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: metrics-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/metrics}
+    username: ${DB_USERNAME:metrics}
+    password: ${DB_PASSWORD:metrics}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+rate-limiter:
+  # global rate limiter for POST /metrics
+  max-requests-global-post-metrics: 1000
+  period-global-seconds-post-metrics: 1
+  # per client rate limiter for POST /metrics
+  max-requests-per-client-post-metrics: 10
+  period-per-client-seconds-post-metrics: 1
+  # per client rate limiter for GET /metrics
+  max-requests-per-client-get-metrics: 10
+  period-per-client-seconds-get-metrics: 1
+
+client-cache:
+  max-size: 5000
+
+jwt:
+  issuer: ${JWT_ISSUER:metrics-service}
+  secret: ${JWT_SECRET:add216f480c89fafddabbab5226c287adf4766d391902f7981dc2189d73b810e}
+  ttl-seconds: ${JWT_TTL_SECONDS:3600}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

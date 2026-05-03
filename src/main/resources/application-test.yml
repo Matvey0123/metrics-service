@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+jwt:
+  issuer: test-issuer
+  secret: test-secret-key-for-jwt-test-secret-key-for-jwt
+  ttl-seconds: 3600

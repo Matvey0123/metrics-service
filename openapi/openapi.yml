@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: Metrics Service API
+  version: 1.0.0
+  description: API for ingesting and aggregating metrics.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /auth:
+    post:
+      tags: [Auth]
+      operationId: createToken
+      security: []
+      summary: Issue JWT token for client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: JWT issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /metrics:
+    post:
+      tags: [Metrics]
+      operationId: createMetric
+      summary: Ingest metric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricRequest'
+      responses:
+        '201':
+          description: Metric accepted
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags: [Metrics]
+      operationId: getMetricsStats
+      summary: Get metric stats for range
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Aggregated stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsStatsResponse'
+        '400':
+          description: Invalid range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    AuthRequest:
+      type: object
+      required: [clientID]
+      properties:
+        clientID:
+          type: string
+          minLength: 1
+          maxLength: 128
+    AuthResponse:
+      type: object
+      required: [jwt]
+      properties:
+        jwt:
+          type: string
+    MetricRequest:
+      type: object
+      required: [timestamp, value, payload]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        value:
+          type: number
+          exclusiveMinimum: 0
+        payload:
+          type: object
+          additionalProperties: true
+    MetricsStatsResponse:
+      type: object
+      required: [count, avg, min, max]
+      properties:
+        count:
+          type: integer
+          format: int64
+        avg:
+          type: number
+        min:
+          type: number
+        max:
+          type: number
+    ErrorResponse:
+      type: object
+      required: [message, timestamp]
+      properties:
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
